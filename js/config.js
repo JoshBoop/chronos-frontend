@@ -6,7 +6,8 @@
 // │  1. URL DE TU BACKEND EN RENDER             │
 // │  Cámbiala cuando hagas deploy               │
 // └─────────────────────────────────────────────┘
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = 'https://chronos-store-api.onrender.com/api';
+
 // ┌─────────────────────────────────────────────┐
 // │  2. STRIPE PUBLISHABLE KEY                  │
 // │  Cámbiala por tu clave real de Stripe       │
