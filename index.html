@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHRONOS — Alta Relojería de Lujo</title>
+  <meta name="description" content="Descubre nuestra colección de relojes de lujo suizos. Arte mecánico de la más alta precisión.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://js.stripe.com/v3/"></script>
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══════════════════════════════════ -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">CHRON<span>OS</span></a>
+  <div class="nav-links">
+    <a href="#" class="nav-link active"  onclick="showPage('home')">Inicio</a>
+    <a href="#" class="nav-link"         onclick="showPage('catalog')">Colección</a>
+    <a href="#" class="nav-link"         onclick="filterCategory('clasico')">Clásico</a>
+    <a href="#" class="nav-link"         onclick="filterCategory('deportivo')">Deportivo</a>
+    <a href="#" class="nav-link"         onclick="filterCategory('complicacion')">Complicaciones</a>
+    <a href="#" class="nav-link"         onclick="filterCategory('limitado')">Ed. Limitada</a>
+  </div>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Buscar relojes..." onkeyup="handleSearch(event)">
+    <button class="btn btn-primary btn-sm" onclick="doSearch()">↗</button>
+  </div>
+  <div class="nav-actions">
+    <button class="btn-icon" onclick="openWishlist()" title="Favoritos">♡</button>
+    <button class="btn-icon" onclick="toggleCart()" title="Carrito">
+      ◻ <span class="cart-badge" id="cartBadge" style="display:none">0</span>
+    </button>
+    <div id="navGuest">
+      <button class="btn btn-secondary btn-sm" onclick="openModal('loginModal')">Iniciar sesión</button>
+    </div>
+    <div id="navUser" style="display:none;position:relative">
+      <button class="btn-icon" onclick="toggleUserMenu()" id="userMenuBtn">
+        ◈ <span id="navUserName">Cliente</span> ▾
+      </button>
+      <div id="userDropdown" class="user-dropdown" style="display:none">
+        <a href="#" onclick="showPage('account')">◈ Mi Cuenta</a>
+        <a href="#" onclick="showPage('account');loadAccountSection('pedidos')">◻ Mis Pedidos</a>
+        <a href="#" onclick="showPage('wishlist')">♡ Favoritos</a>
+        <div class="dropdown-divider"></div>
+        <a href="#" onclick="logout()" class="danger">← Cerrar Sesión</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ PÁGINAS ═══════════════════════════════════ -->
+
+<!-- ── HOME ─────────────────────────────────────── -->
+<div id="page-home">
+  <div class="hero">
+    <div class="hero-content">
+      <div class="hero-eyebrow">Alta Relojería Suiza · Desde 1924</div>
+      <h1>El tiempo como<br><span class="highlight">obra de arte</span></h1>
+      <p>Cada reloj es una promesa de precisión, una herencia de siglos de maestría artesanal. Descubre piezas que trascienden el tiempo.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary btn-lg" onclick="showPage('catalog')">Explorar Colección</button>
+        <button class="btn btn-secondary btn-lg" onclick="filterCategory('limitado')">Ed. Limitada</button>
+      </div>
+      <div class="hero-stats">
+        <div><div class="hero-stat-num">98</div><div class="hero-stat-label">Piezas únicas</div></div>
+        <div><div class="hero-stat-num">5K+</div><div class="hero-stat-label">Coleccionistas</div></div>
+        <div><div class="hero-stat-num">100</div><div class="hero-stat-label">Años de historia</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-glow-orb"></div>
+      <div class="hero-watch-box">
+        <img src="https://images.unsplash.com/photo-1523170335258-f87a2f127499?w=340&q=80"
+             alt="Reloj de lujo CHRONOS"
+             style="max-height:200px;object-fit:contain;"
+             onerror="this.style.display='none'">
+        <div style="font-family:'Playfair Display',serif;font-size:.85rem;color:var(--gold);margin-top:1rem;letter-spacing:.2em">PERPETUELLE NOIR</div>
+        <div style="font-size:.68rem;color:var(--text-muted);letter-spacing:.12em;margin-top:.25rem">Ref. CH-001 · Desde $285,000</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Categorías -->
+  <div style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div class="section">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Arte en cada <span>Categoría</span></div>
+          <div class="section-subtitle">Cada colección, una filosofía de diseño diferente</div>
+        </div>
+      </div>
+      <div class="categories-grid">
+        <a href="#" class="category-card" onclick="filterCategory('clasico')">
+          <span class="category-icon">◇</span>
+          <span class="category-name">Clásico</span>
+          <span class="category-count" id="cat-count-clasico">— piezas</span>
+        </a>
+        <a href="#" class="category-card" onclick="filterCategory('deportivo')">
+          <span class="category-icon">△</span>
+          <span class="category-name">Deportivo</span>
+          <span class="category-count" id="cat-count-deportivo">— piezas</span>
+        </a>
+        <a href="#" class="category-card" onclick="filterCategory('complicacion')">
+          <span class="category-icon">○</span>
+          <span class="category-name">Complicaciones</span>
+          <span class="category-count" id="cat-count-complicacion">— piezas</span>
+        </a>
+        <a href="#" class="category-card" onclick="filterCategory('limitado')">
+          <span class="category-icon">◈</span>
+          <span class="category-name">Ed. Limitada</span>
+          <span class="category-count" id="cat-count-limitado">— piezas</span>
+        </a>
+        <a href="#" class="category-card" onclick="filterCategory('vintage')">
+          <span class="category-icon">◁</span>
+          <span class="category-name">Vintage</span>
+          <span class="category-count" id="cat-count-vintage">— piezas</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Piezas Destacadas -->
+  <div class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Piezas <span>Destacadas</span></div>
+        <div class="section-subtitle">Selección curada por nuestros maestros relojeros</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="showPage('catalog')">Ver colección →</button>
+    </div>
+    <div class="products-grid" id="featured-products">
+      <div style="grid-column:1/-1;text-align:center;padding:4rem"><div class="loading-spinner"></div></div>
+    </div>
+  </div>
+
+  <!-- Manifiesto -->
+  <div style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:6rem 2.5rem;text-align:center">
+    <div style="max-width:680px;margin:0 auto">
+      <div style="font-size:.65rem;text-transform:uppercase;letter-spacing:.45em;color:var(--gold);margin-bottom:2rem">Nuestro Compromiso</div>
+      <blockquote style="font-family:'Playfair Display',serif;font-size:clamp(1.4rem,3vw,2rem);font-weight:400;font-style:italic;line-height:1.5;color:var(--text);margin-bottom:2.5rem">
+        "Cada reloj es una promesa. Una promesa de que el tiempo no se pierde, sino que se atesora en cada latido del balance, en cada vuelta del tourbillon."
+      </blockquote>
+      <div style="width:40px;height:1px;background:var(--gold);margin:0 auto"></div>
+    </div>
+  </div>
+
+  <!-- Ediciones Limitadas -->
+  <div class="section" style="background:var(--bg2)">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Ediciones <span>Limitadas</span></div>
+        <div class="section-subtitle">Piezas únicas para coleccionistas exigentes</div>
+      </div>
+    </div>
+    <div class="products-grid" id="accessories-products">
+      <div style="grid-column:1/-1;text-align:center;padding:4rem"><div class="loading-spinner"></div></div>
+    </div>
+  </div>
+
+  <!-- Maisons -->
+  <div class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Las <span>Maisons</span></div>
+        <div class="section-subtitle">Las casas relojeras más prestigiosas del mundo</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--border)">
+      <button onclick="setFilter('marca','Chronos')"  style="background:var(--bg);padding:2rem;font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--text-muted);transition:var(--transition);cursor:pointer" onmouseover="this.style.color='var(--gold)';this.style.background='var(--surface)'" onmouseout="this.style.color='var(--text-muted)';this.style.background='var(--bg)'">Chronos</button>
+      <button onclick="setFilter('marca','Patek')"    style="background:var(--bg);padding:2rem;font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--text-muted);transition:var(--transition);cursor:pointer" onmouseover="this.style.color='var(--gold)';this.style.background='var(--surface)'" onmouseout="this.style.color='var(--text-muted)';this.style.background='var(--bg)'">Patek</button>
+      <button onclick="setFilter('marca','Vacheron')" style="background:var(--bg);padding:2rem;font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--text-muted);transition:var(--transition);cursor:pointer" onmouseover="this.style.color='var(--gold)';this.style.background='var(--surface)'" onmouseout="this.style.color='var(--text-muted)';this.style.background='var(--bg)'">Vacheron</button>
+      <button onclick="setFilter('marca','Audemars')" style="background:var(--bg);padding:2rem;font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--text-muted);transition:var(--transition);cursor:pointer" onmouseover="this.style.color='var(--gold)';this.style.background='var(--surface)'" onmouseout="this.style.color='var(--text-muted)';this.style.background='var(--bg)'">Audemars</button>
+      <button onclick="setFilter('marca','Jaeger')"   style="background:var(--bg);padding:2rem;font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--text-muted);transition:var(--transition);cursor:pointer" onmouseover="this.style.color='var(--gold)';this.style.background='var(--surface)'" onmouseout="this.style.color='var(--text-muted)';this.style.background='var(--bg)'">Jaeger</button>
+      <button onclick="setFilter('marca','IWC')"      style="background:var(--bg);padding:2rem;font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--text-muted);transition:var(--transition);cursor:pointer" onmouseover="this.style.color='var(--gold)';this.style.background='var(--surface)'" onmouseout="this.style.color='var(--text-muted)';this.style.background='var(--bg)'">IWC</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── CATÁLOGO ──────────────────────────────── -->
+<div id="page-catalog" style="display:none">
+  <div style="height:68px"></div>
+  <div class="catalog-toolbar">
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="filterCategory('')">Todos</button>
+      <button class="filter-tab" onclick="filterCategory('clasico')">Clásico</button>
+      <button class="filter-tab" onclick="filterCategory('deportivo')">Deportivo</button>
+      <button class="filter-tab" onclick="filterCategory('complicacion')">Complicaciones</button>
+      <button class="filter-tab" onclick="filterCategory('limitado')">Ed. Limitada</button>
+      <button class="filter-tab" onclick="filterCategory('vintage')">Vintage</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:1rem">
+      <span class="catalog-count" id="catalog-count-txt"></span>
+      <select class="sort-select" onchange="sortProducts(this.value)">
+        <option value="default">Destacados</option>
+        <option value="price-asc">Precio ↑</option>
+        <option value="price-desc">Precio ↓</option>
+        <option value="name-asc">Nombre A–Z</option>
+      </select>
+    </div>
+  </div>
+  <div class="section" style="padding-top:2rem">
+    <div style="margin-bottom:2rem">
+      <div id="catalog-title" style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:400"><span>Toda la Colección</span></div>
+      <div id="catalog-subtitle" style="font-size:.72rem;color:var(--text-dim);margin-top:.3rem;letter-spacing:.1em"></div>
+    </div>
+    <div class="products-grid" id="catalog-products">
+      <div style="grid-column:1/-1;text-align:center;padding:5rem"><div class="loading-spinner"></div></div>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</div>
+
+<!-- ── DETALLE ──────────────────────────────── -->
+<div id="page-product" style="display:none">
+  <div style="height:68px"></div>
+  <div id="product-detail-content"></div>
+</div>
+
+<!-- ── CHECKOUT ─────────────────────────────── -->
+<div id="page-checkout" style="display:none">
+  <div style="height:68px"></div>
+  <div style="max-width:700px;margin:0 auto;padding:2.5rem 2.5rem 0">
+    <div style="font-size:.65rem;text-transform:uppercase;letter-spacing:.4em;color:var(--gold);margin-bottom:.5rem">Finalizar Compra</div>
+    <h1 style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:400;margin-bottom:0">Pago Seguro</h1>
+  </div>
+  <div class="checkout-wrap">
+    <div class="checkout-section">
+      <div>
+        <div class="checkout-title">Datos de Envío</div>
+        <div class="checkout-subtitle">Dirección de entrega</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nombre completo</label>
+        <input type="text" class="form-input" id="ship-nombre" placeholder="Tu nombre">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Dirección</label>
+        <input type="text" class="form-input" id="ship-calle" placeholder="Calle, número, colonia">
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Ciudad</label>
+          <input type="text" class="form-input" id="ship-ciudad" placeholder="Ciudad">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estado</label>
+          <input type="text" class="form-input" id="ship-estado" placeholder="Estado">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Código Postal</label>
+          <input type="text" class="form-input" id="ship-cp" placeholder="00000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">País</label>
+          <input type="text" class="form-input" value="México" readonly style="opacity:.6">
+        </div>
+      </div>
+      <div>
+        <div class="checkout-title" style="margin-bottom:.5rem">Método de Pago</div>
+        <div class="checkout-subtitle" style="margin-bottom:1.25rem">Procesado con seguridad por Stripe</div>
+        <div class="form-group">
+          <label class="form-label">Nombre en la tarjeta</label>
+          <input type="text" class="form-input" id="card-name" placeholder="Como aparece en tu tarjeta">
+        </div>
+        <div id="stripe-card-element"></div>
+        <div id="stripe-card-error"></div>
+      </div>
+      <button class="btn btn-primary btn-full btn-lg" id="payBtn" onclick="procesarPago()">
+        Confirmar Pedido
+      </button>
+      <p style="font-size:.68rem;color:var(--text-dim);text-align:center;margin-top:.75rem;letter-spacing:.04em">
+        🔒 Cifrado TLS 256-bit · Stripe PCI DSS Level 1
+      </p>
+    </div>
+    <div>
+      <div class="order-summary">
+        <div class="order-summary-title">Resumen del Pedido</div>
+        <div class="order-summary-sub">— — —</div>
+        <div id="checkout-items"></div>
+        <div class="order-divider"></div>
+        <div class="order-total-row"><span>Subtotal</span><span id="co-subtotal">—</span></div>
+        <div class="order-total-row"><span>Envío especializado</span><span id="co-envio">—</span></div>
+        <div class="order-total-row"><span>IVA (16%)</span><span id="co-iva">—</span></div>
+        <div class="order-total-row grand"><span>Total</span><span id="co-total">—</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── CUENTA ─────────────────────────────────── -->
+<div id="page-account" style="display:none">
+  <div style="height:68px"></div>
+  <div class="account-wrap">
+    <div class="account-sidebar">
+      <div class="account-avatar">◈</div>
+      <div class="account-name" id="accName">—</div>
+      <div class="account-email" id="accEmail">—</div>
+      <div class="account-nav">
+        <div class="account-nav-item active" onclick="loadAccountSection('perfil')">◈ Mi Perfil</div>
+        <div class="account-nav-item" onclick="loadAccountSection('pedidos')">◻ Mis Pedidos</div>
+        <div class="account-nav-item" onclick="showPage('wishlist')">♡ Favoritos</div>
+        <div class="account-nav-item" onclick="loadAccountSection('seguridad')">◇ Seguridad</div>
+        <div class="account-nav-item danger" onclick="logout()">← Cerrar Sesión</div>
+      </div>
+    </div>
+    <div id="account-content"></div>
+  </div>
+</div>
+
+<!-- ── FAVORITOS ─────────────────────────────── -->
+<div id="page-wishlist" style="display:none">
+  <div style="height:68px"></div>
+  <div class="section">
+    <div style="font-size:.65rem;text-transform:uppercase;letter-spacing:.4em;color:var(--gold);margin-bottom:.5rem">Mi Selección</div>
+    <h1 style="font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:400;margin-bottom:2.5rem">Favoritos</h1>
+    <div class="products-grid" id="wishlist-products">
+      <div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:4rem">Cargando...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CARRITO SIDEBAR ═══════════════════════════ -->
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <span class="cart-title">Carrito</span>
+    <button class="btn-icon" onclick="toggleCart()">✕</button>
+  </div>
+  <div id="cartContent" class="cart-items">
+    <div class="cart-empty">
+      <div class="cart-empty-icon">◻</div>
+      <p style="color:var(--text-muted);margin-bottom:1.5rem;font-size:.88rem">Tu carrito está vacío</p>
+      <button class="btn btn-secondary btn-sm" onclick="toggleCart();showPage('catalog')">Explorar Colección</button>
+    </div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-totals">
+      <div class="cart-row"><span>Subtotal</span><span id="cartSubtotal">$0.00</span></div>
+      <div class="cart-row"><span>Envío especializado</span><span id="cartEnvio">Por calcular</span></div>
+      <div class="cart-row total"><span>Total estimado</span><span id="cartTotal" style="color:var(--gold)">$0.00</span></div>
+    </div>
+    <button class="btn btn-primary btn-full btn-lg" onclick="goToCheckout()">Proceder al Pago →</button>
+    <button class="btn btn-ghost btn-full mt-1" onclick="toggleCart()">Seguir explorando</button>
+  </div>
+</div>
+<div id="cartOverlayBg" onclick="toggleCart()" style="display:none;position:fixed;inset:0;z-index:2999;background:rgba(0,0,0,.75)"></div>
+
+<!-- ═══ MODAL LOGIN ═════════════════════════════ -->
+<div class="overlay" id="loginModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
+    <div class="modal-title">Bienvenido a <span style="color:var(--gold)">CHRONOS</span></div>
+    <div class="modal-subtitle">Inicia sesión para continuar</div>
+    <div id="loginError" style="display:none;padding:.7rem;background:rgba(192,57,43,.08);border:1px solid var(--error);font-size:.8rem;color:var(--error);margin-bottom:1rem"></div>
+    <form onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label class="form-label">Correo electrónico</label>
+        <div class="input-icon-wrap">
+          <span class="input-icon">◈</span>
+          <input type="email" class="form-input" id="loginEmail" placeholder="correo@ejemplo.com" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" style="display:flex;justify-content:space-between">
+          Contraseña
+          <a href="#" onclick="switchModal('loginModal','forgotModal')" style="color:var(--gold);font-size:.72rem">¿Olvidaste tu contraseña?</a>
+        </label>
+        <div class="input-icon-wrap">
+          <span class="input-icon">◇</span>
+          <input type="password" class="form-input" id="loginPassword" placeholder="••••••••" required>
+          <span class="input-icon-right" onclick="togglePassword('loginPassword')">◁</span>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full btn-lg" id="loginBtn">Iniciar Sesión</button>
+    </form>
+    <div class="divider">¿Primera visita?</div>
+    <button class="btn btn-secondary btn-full" onclick="switchModal('loginModal','registerModal')">Crear cuenta gratuita</button>
+  </div>
+</div>
+
+<!-- ═══ MODAL REGISTRO ══════════════════════════ -->
+<div class="overlay" id="registerModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('registerModal')">✕</button>
+    <div class="modal-title">Únete a <span style="color:var(--gold)">CHRONOS</span></div>
+    <div class="modal-subtitle">Acceso exclusivo a nuestra colección</div>
+    <div id="registerError" style="display:none;padding:.7rem;background:rgba(192,57,43,.08);border:1px solid var(--error);font-size:.8rem;color:var(--error);margin-bottom:1rem"></div>
+    <form onsubmit="handleRegister(event)">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="form-group">
+          <label class="form-label">Nombre</label>
+          <input type="text" class="form-input" id="regNombre" placeholder="Tu nombre" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Apellido</label>
+          <input type="text" class="form-input" id="regApellido" placeholder="Tu apellido" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Correo electrónico</label>
+        <div class="input-icon-wrap">
+          <span class="input-icon">◈</span>
+          <input type="email" class="form-input" id="regEmail" placeholder="correo@gmail.com" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Teléfono (opcional)</label>
+        <input type="tel" class="form-input" id="regTelefono" placeholder="+52 000 000 0000" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,12)">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contraseña</label>
+        <div class="input-icon-wrap">
+          <span class="input-icon">◇</span>
+          <input type="password" class="form-input" id="regPassword" placeholder="Mín. 8 caracteres" required oninput="checkPasswordStrength(this.value)">
+          <span class="input-icon-right" onclick="togglePassword('regPassword')">◁</span>
+        </div>
+        <div id="passwordStrength" style="height:2px;margin-top:.4rem;background:var(--border);transition:all .3s"></div>
+        <div id="passwordStrengthText" class="form-hint"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirmar contraseña</label>
+        <div class="input-icon-wrap">
+          <span class="input-icon">◇</span>
+          <input type="password" class="form-input" id="regPasswordConfirm" placeholder="Repite tu contraseña" required>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:.75rem;margin-bottom:1.25rem">
+        <input type="checkbox" id="regTerms" required style="margin-top:3px;accent-color:var(--gold)">
+        <label for="regTerms" style="font-size:.76rem;color:var(--text-muted)">
+          Acepto los <a href="#" style="color:var(--gold)">Términos</a> y la <a href="#" style="color:var(--gold)">Política de Privacidad</a>
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full btn-lg" id="registerBtn">Crear Cuenta</button>
+    </form>
+    <div class="divider">¿Ya tienes cuenta?</div>
+    <button class="btn btn-secondary btn-full" onclick="switchModal('registerModal','loginModal')">Iniciar sesión</button>
+  </div>
+</div>
+
+<!-- ═══ MODAL RECUPERAR ═════════════════════════ -->
+<div class="overlay" id="forgotModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('forgotModal')">✕</button>
+    <div class="modal-title">Recuperar Acceso</div>
+    <div class="modal-subtitle">Te enviaremos un enlace a tu correo</div>
+    <div id="forgotMsg" style="display:none;font-size:.83rem"></div>
+    <form onsubmit="handleForgotPassword(event)" id="forgotForm">
+      <div class="form-group">
+        <label class="form-label">Correo electrónico</label>
+        <div class="input-icon-wrap">
+          <span class="input-icon">◈</span>
+          <input type="email" class="form-input" id="forgotEmail" placeholder="correo@ejemplo.com" required>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full btn-lg" id="forgotBtn">Enviar enlace</button>
+    </form>
+    <div class="divider"></div>
+    <button class="btn btn-ghost btn-full" onclick="switchModal('forgotModal','loginModal')">← Volver al login</button>
+  </div>
+</div>
+
+<!-- ═══ TOAST CONTAINER ═════════════════════════ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ═══ FOOTER ═══════════════════════════════════ -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo">CHRON<span>OS</span></div>
+      <p>Alta relojería para quienes valoran la excelencia artesanal. Cada pieza, una historia de precisión y belleza atemporal.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Colección</h4>
+      <a href="#" onclick="filterCategory('clasico')">Clásico</a>
+      <a href="#" onclick="filterCategory('deportivo')">Deportivo</a>
+      <a href="#" onclick="filterCategory('complicacion')">Complicaciones</a>
+      <a href="#" onclick="filterCategory('limitado')">Ed. Limitada</a>
+      <a href="#" onclick="filterCategory('vintage')">Vintage</a>
+    </div>
+    <div class="footer-col">
+      <h4>Maisons</h4>
+      <a href="#" onclick="setFilter('marca','Chronos')">Chronos</a>
+      <a href="#" onclick="setFilter('marca','Patek')">Patek</a>
+      <a href="#" onclick="setFilter('marca','Vacheron')">Vacheron</a>
+      <a href="#" onclick="setFilter('marca','Audemars')">Audemars</a>
+      <a href="#" onclick="setFilter('marca','IWC')">IWC</a>
+    </div>
+    <div class="footer-col">
+      <h4>Servicio</h4>
+      <a href="#">Autenticidad garantizada</a>
+      <a href="#">Servicio de relojería</a>
+      <a href="#">Política de devolución</a>
+      <a href="#">Contacto</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 CHRONOS Alta Relojería — Todos los derechos reservados</span>
+    <div style="display:flex;gap:1.5rem"><a href="#">Términos</a><a href="#">Privacidad</a></div>
+    <span>🔒 Pagos seguros · <strong style="color:var(--gold)">Stripe</strong> PCI DSS</span>
+  </div>
+</footer>
+
+<!-- Scripts -->
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/products.js"></script>
+<script src="js/checkout.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
