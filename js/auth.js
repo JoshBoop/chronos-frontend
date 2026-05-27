@@ -119,6 +119,10 @@ async function handleForgotPassword(e) {
 function logout() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
+  localStorage.removeItem(CART_KEY);
+  localStorage.removeItem(WISH_KEY);
+  // Reiniciar estado del carrito en memoria
+  if (typeof cart !== 'undefined') { cart.length = 0; if (typeof updateCartUI === 'function') updateCartUI(); }
   updateNavAuth(null);
   toast('Sesión cerrada', 'info');
   showPage('home');
